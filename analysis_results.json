@@ -1,0 +1,622 @@
+{
+  "metadata": {
+    "generated_at": "2026-07-06T17:58:23.292747",
+    "records_analysed": 70,
+    "filters": {
+      "country": null,
+      "year": null
+    }
+  },
+  "growth": {
+    "country_growth": [
+      {
+        "Country": "China",
+        "Region": "Asia Pacific",
+        "Sales_2018": 1256000,
+        "Sales_2024": 11000000,
+        "Sales_CAGR_pct": 43.57,
+        "Share_2018_pct": 4.47,
+        "Share_2024_pct": 34.92
+      },
+      {
+        "Country": "France",
+        "Region": "Europe",
+        "Sales_2018": 46000,
+        "Sales_2024": 320000,
+        "Sales_CAGR_pct": 38.17,
+        "Share_2018_pct": 2.12,
+        "Share_2024_pct": 16.84
+      },
+      {
+        "Country": "Germany",
+        "Region": "Europe",
+        "Sales_2018": 67504,
+        "Sales_2024": 480000,
+        "Sales_CAGR_pct": 38.67,
+        "Share_2018_pct": 1.97,
+        "Share_2024_pct": 16.27
+      },
+      {
+        "Country": "India",
+        "Region": "Asia Pacific",
+        "Sales_2018": 5600,
+        "Sales_2024": 178000,
+        "Sales_CAGR_pct": 77.98,
+        "Share_2018_pct": 0.17,
+        "Share_2024_pct": 3.71
+      },
+      {
+        "Country": "Japan",
+        "Region": "Asia Pacific",
+        "Sales_2018": 128400,
+        "Sales_2024": 450000,
+        "Sales_CAGR_pct": 23.25,
+        "Share_2018_pct": 2.44,
+        "Share_2024_pct": 9.09
+      },
+      {
+        "Country": "Netherlands",
+        "Region": "Europe",
+        "Sales_2018": 28940,
+        "Sales_2024": 260000,
+        "Sales_CAGR_pct": 44.18,
+        "Share_2018_pct": 6.52,
+        "Share_2024_pct": 71.23
+      },
+      {
+        "Country": "Norway",
+        "Region": "Europe",
+        "Sales_2018": 72008,
+        "Sales_2024": 142000,
+        "Sales_CAGR_pct": 11.98,
+        "Share_2018_pct": 48.68,
+        "Share_2024_pct": 118.33
+      },
+      {
+        "Country": "Sweden",
+        "Region": "Europe",
+        "Sales_2018": 42000,
+        "Sales_2024": 235000,
+        "Sales_CAGR_pct": 33.24,
+        "Share_2018_pct": 11.7,
+        "Share_2024_pct": 73.9
+      },
+      {
+        "Country": "UK",
+        "Region": "Europe",
+        "Sales_2018": 59911,
+        "Sales_2024": 380000,
+        "Sales_CAGR_pct": 36.05,
+        "Share_2018_pct": 2.53,
+        "Share_2024_pct": 18.54
+      },
+      {
+        "Country": "USA",
+        "Region": "North America",
+        "Sales_2018": 361307,
+        "Sales_2024": 1600000,
+        "Sales_CAGR_pct": 28.15,
+        "Share_2018_pct": 2.09,
+        "Share_2024_pct": 9.88
+      }
+    ]
+  },
+  "infrastructure": {
+    "infra_vs_adoption_correlation": 0.0146,
+    "p_value": 0.904596,
+    "interpretation": "Weak",
+    "stations_per_1k_by_country": [
+      {
+        "Country": "China",
+        "Avg_Stations_per_1k_EVs": 346.46
+      },
+      {
+        "Country": "France",
+        "Avg_Stations_per_1k_EVs": 309.03
+      },
+      {
+        "Country": "Germany",
+        "Avg_Stations_per_1k_EVs": 228.66
+      },
+      {
+        "Country": "India",
+        "Avg_Stations_per_1k_EVs": 140.32
+      },
+      {
+        "Country": "Japan",
+        "Avg_Stations_per_1k_EVs": 151.38
+      },
+      {
+        "Country": "Netherlands",
+        "Avg_Stations_per_1k_EVs": 697.32
+      },
+      {
+        "Country": "Norway",
+        "Avg_Stations_per_1k_EVs": 182.51
+      },
+      {
+        "Country": "Sweden",
+        "Avg_Stations_per_1k_EVs": 208.87
+      },
+      {
+        "Country": "UK",
+        "Avg_Stations_per_1k_EVs": 199.47
+      },
+      {
+        "Country": "USA",
+        "Avg_Stations_per_1k_EVs": 199.51
+      }
+    ]
+  },
+  "policy": {
+    "subsidy_share_correlation": -0.3813,
+    "p_value": 0.001127,
+    "avg_share_by_subsidy_tier": [
+      {
+        "Subsidy_Tier": "No subsidy",
+        "EV_Share_Pct": 41.87
+      },
+      {
+        "Subsidy_Tier": "Low (<$3k)",
+        "EV_Share_Pct": 14.78
+      },
+      {
+        "Subsidy_Tier": "Medium ($3\u20136k)",
+        "EV_Share_Pct": 21.53
+      },
+      {
+        "Subsidy_Tier": "High (>$6k)",
+        "EV_Share_Pct": 7.18
+      }
+    ]
+  },
+  "co2_impact": {
+    "total_CO2_reduced_MT": 87.36,
+    "annual_breakdown": [
+      {
+        "Year": 2018,
+        "CO2_Reduction_MT": 3.48
+      },
+      {
+        "Year": 2019,
+        "CO2_Reduction_MT": 3.94
+      },
+      {
+        "Year": 2020,
+        "CO2_Reduction_MT": 5.04
+      },
+      {
+        "Year": 2021,
+        "CO2_Reduction_MT": 10.12
+      },
+      {
+        "Year": 2022,
+        "CO2_Reduction_MT": 16.93
+      },
+      {
+        "Year": 2023,
+        "CO2_Reduction_MT": 21.88
+      },
+      {
+        "Year": 2024,
+        "CO2_Reduction_MT": 25.97
+      }
+    ],
+    "country_breakdown": [
+      {
+        "Country": "China",
+        "CO2_Reduction_MT": 53.05
+      },
+      {
+        "Country": "France",
+        "CO2_Reduction_MT": 3.13
+      },
+      {
+        "Country": "Germany",
+        "CO2_Reduction_MT": 5.46
+      },
+      {
+        "Country": "India",
+        "CO2_Reduction_MT": 2.77
+      },
+      {
+        "Country": "Japan",
+        "CO2_Reduction_MT": 3.98
+      },
+      {
+        "Country": "Netherlands",
+        "CO2_Reduction_MT": 2.46
+      },
+      {
+        "Country": "Norway",
+        "CO2_Reduction_MT": 2.39
+      },
+      {
+        "Country": "Sweden",
+        "CO2_Reduction_MT": 2.67
+      },
+      {
+        "Country": "UK",
+        "CO2_Reduction_MT": 4.07
+      },
+      {
+        "Country": "USA",
+        "CO2_Reduction_MT": 7.38
+      }
+    ],
+    "projection_to_2030": [
+      {
+        "Year": 2025,
+        "Projected_CO2_Reduction_MT": 28.943
+      },
+      {
+        "Year": 2026,
+        "Projected_CO2_Reduction_MT": 33.059
+      },
+      {
+        "Year": 2027,
+        "Projected_CO2_Reduction_MT": 37.174
+      },
+      {
+        "Year": 2028,
+        "Projected_CO2_Reduction_MT": 41.29
+      },
+      {
+        "Year": 2029,
+        "Projected_CO2_Reduction_MT": 45.406
+      },
+      {
+        "Year": 2030,
+        "Projected_CO2_Reduction_MT": 49.521
+      }
+    ]
+  },
+  "pricing": {
+    "avg_price_trend_usd": [
+      {
+        "Year": 2018,
+        "Avg_Price_USD": 44700.0
+      },
+      {
+        "Year": 2019,
+        "Avg_Price_USD": 43000.0
+      },
+      {
+        "Year": 2020,
+        "Avg_Price_USD": 41400.0
+      },
+      {
+        "Year": 2021,
+        "Avg_Price_USD": 40200.0
+      },
+      {
+        "Year": 2022,
+        "Avg_Price_USD": 39800.0
+      },
+      {
+        "Year": 2023,
+        "Avg_Price_USD": 38300.0
+      },
+      {
+        "Year": 2024,
+        "Avg_Price_USD": 37000.0
+      }
+    ],
+    "price_by_segment": [
+      {
+        "Segment": "Hatchback",
+        "Price_USD": 29838.0
+      },
+      {
+        "Segment": "Microcar",
+        "Price_USD": 4875.0
+      },
+      {
+        "Segment": "SUV",
+        "Price_USD": 45886.0
+      },
+      {
+        "Segment": "Sedan",
+        "Price_USD": 49091.0
+      }
+    ],
+    "top_models_by_year": [
+      {
+        "Year": 2021,
+        "Manufacturer": "Tesla",
+        "Model": "Model 3",
+        "Sales": 500000
+      },
+      {
+        "Year": 2021,
+        "Manufacturer": "Tesla",
+        "Model": "Model Y",
+        "Sales": 440000
+      },
+      {
+        "Year": 2021,
+        "Manufacturer": "SAIC-GM-Wuling",
+        "Model": "Mini EV",
+        "Sales": 426000
+      },
+      {
+        "Year": 2021,
+        "Manufacturer": "BYD",
+        "Model": "Han EV",
+        "Sales": 198000
+      },
+      {
+        "Year": 2021,
+        "Manufacturer": "BYD",
+        "Model": "Song Plus",
+        "Sales": 180000
+      },
+      {
+        "Year": 2022,
+        "Manufacturer": "Tesla",
+        "Model": "Model Y",
+        "Sales": 754000
+      },
+      {
+        "Year": 2022,
+        "Manufacturer": "SAIC-GM-Wuling",
+        "Model": "Mini EV",
+        "Sales": 553000
+      },
+      {
+        "Year": 2022,
+        "Manufacturer": "Tesla",
+        "Model": "Model 3",
+        "Sales": 536000
+      },
+      {
+        "Year": 2022,
+        "Manufacturer": "BYD",
+        "Model": "Han EV",
+        "Sales": 256000
+      },
+      {
+        "Year": 2022,
+        "Manufacturer": "BYD",
+        "Model": "Atto 3",
+        "Sales": 162000
+      },
+      {
+        "Year": 2023,
+        "Manufacturer": "Tesla",
+        "Model": "Model Y",
+        "Sales": 1200000
+      },
+      {
+        "Year": 2023,
+        "Manufacturer": "Tesla",
+        "Model": "Model 3",
+        "Sales": 530000
+      },
+      {
+        "Year": 2023,
+        "Manufacturer": "SAIC-GM-Wuling",
+        "Model": "Mini EV",
+        "Sales": 490000
+      },
+      {
+        "Year": 2023,
+        "Manufacturer": "BYD",
+        "Model": "Song Plus",
+        "Sales": 430000
+      },
+      {
+        "Year": 2023,
+        "Manufacturer": "BYD",
+        "Model": "Seal",
+        "Sales": 300000
+      },
+      {
+        "Year": 2024,
+        "Manufacturer": "Tesla",
+        "Model": "Model Y",
+        "Sales": 1350000
+      },
+      {
+        "Year": 2024,
+        "Manufacturer": "BYD",
+        "Model": "Seagull",
+        "Sales": 680000
+      },
+      {
+        "Year": 2024,
+        "Manufacturer": "Tesla",
+        "Model": "Model 3",
+        "Sales": 480000
+      },
+      {
+        "Year": 2024,
+        "Manufacturer": "BYD",
+        "Model": "Seal",
+        "Sales": 420000
+      },
+      {
+        "Year": 2024,
+        "Manufacturer": "SAIC-GM-Wuling",
+        "Model": "Mini EV",
+        "Sales": 420000
+      }
+    ]
+  },
+  "manufacturers": {
+    "top_manufacturers_by_year": [
+      {
+        "Year": 2021,
+        "Manufacturer": "Tesla",
+        "Sales": 940000
+      },
+      {
+        "Year": 2021,
+        "Manufacturer": "SAIC-GM-Wuling",
+        "Sales": 426000
+      },
+      {
+        "Year": 2021,
+        "Manufacturer": "BYD",
+        "Sales": 378000
+      },
+      {
+        "Year": 2021,
+        "Manufacturer": "Volkswagen",
+        "Sales": 99000
+      },
+      {
+        "Year": 2021,
+        "Manufacturer": "Renault",
+        "Sales": 98000
+      },
+      {
+        "Year": 2022,
+        "Manufacturer": "Tesla",
+        "Sales": 1290000
+      },
+      {
+        "Year": 2022,
+        "Manufacturer": "SAIC-GM-Wuling",
+        "Sales": 553000
+      },
+      {
+        "Year": 2022,
+        "Manufacturer": "BYD",
+        "Sales": 418000
+      },
+      {
+        "Year": 2022,
+        "Manufacturer": "Volkswagen",
+        "Sales": 139000
+      },
+      {
+        "Year": 2022,
+        "Manufacturer": "Nissan",
+        "Sales": 56000
+      },
+      {
+        "Year": 2023,
+        "Manufacturer": "Tesla",
+        "Sales": 1730000
+      },
+      {
+        "Year": 2023,
+        "Manufacturer": "BYD",
+        "Sales": 730000
+      },
+      {
+        "Year": 2023,
+        "Manufacturer": "SAIC-GM-Wuling",
+        "Sales": 490000
+      },
+      {
+        "Year": 2023,
+        "Manufacturer": "Volkswagen",
+        "Sales": 150000
+      },
+      {
+        "Year": 2023,
+        "Manufacturer": "Hyundai",
+        "Sales": 80000
+      },
+      {
+        "Year": 2024,
+        "Manufacturer": "Tesla",
+        "Sales": 1830000
+      },
+      {
+        "Year": 2024,
+        "Manufacturer": "BYD",
+        "Sales": 1100000
+      },
+      {
+        "Year": 2024,
+        "Manufacturer": "SAIC-GM-Wuling",
+        "Sales": 420000
+      },
+      {
+        "Year": 2024,
+        "Manufacturer": "Volkswagen",
+        "Sales": 80000
+      },
+      {
+        "Year": 2024,
+        "Manufacturer": "BMW",
+        "Sales": 55000
+      }
+    ],
+    "sales_by_origin_country": [
+      {
+        "Country": "USA",
+        "Sales": 5799000
+      },
+      {
+        "Country": "China",
+        "Sales": 4515000
+      },
+      {
+        "Country": "Germany",
+        "Sales": 714000
+      },
+      {
+        "Country": "South Korea",
+        "Sales": 203000
+      },
+      {
+        "Country": "Japan",
+        "Sales": 184000
+      },
+      {
+        "Country": "France",
+        "Sales": 126000
+      }
+    ]
+  },
+  "technology": {
+    "annual_tech_averages": [
+      {
+        "Year": 2021,
+        "Range_km": 445.7,
+        "Battery_kWh": 64.0,
+        "Charge_Time_hrs": 7.7
+      },
+      {
+        "Year": 2022,
+        "Range_km": 499.0,
+        "Battery_kWh": 70.7,
+        "Charge_Time_hrs": 7.35
+      },
+      {
+        "Year": 2023,
+        "Range_km": 548.4,
+        "Battery_kWh": 76.8,
+        "Charge_Time_hrs": 7.45
+      },
+      {
+        "Year": 2024,
+        "Range_km": 545.8,
+        "Battery_kWh": 73.6,
+        "Charge_Time_hrs": 6.85
+      }
+    ],
+    "range_by_segment": [
+      {
+        "Segment": "Hatchback",
+        "Range_km": 384.7
+      },
+      {
+        "Segment": "Microcar",
+        "Range_km": 192.5
+      },
+      {
+        "Segment": "SUV",
+        "Range_km": 505.6
+      },
+      {
+        "Segment": "Sedan",
+        "Range_km": 648.5
+      }
+    ]
+  }
+}

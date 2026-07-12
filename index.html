@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EV Adoption Analysis — Global Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-tooltip-positioner@2.0.1/dist/chartjs-plugin-tooltip-positioner.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#0f1117;--surf:#1a1d27;--surf2:#22263a;--bdr:#2d3150;--acc:#6c63ff;--grn:#00d4aa;--red:#ff6b6b;--ylw:#ffa94d;--blu:#4fc3f7;--txt:#e8eaf6;--mut:#8892b0;--wht:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:3px}
+header{background:var(--surf);border-bottom:1px solid var(--bdr);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:200}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,#6c63ff,#00d4aa);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.logo-text{font-size:15px;font-weight:600;color:var(--wht)}
+.logo-sub{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
+.live-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(0,212,170,.1);color:var(--grn);font-size:10px;font-weight:600;padding:4px 10px;border-radius:20px;border:1px solid rgba(0,212,170,.25)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--grn);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+nav{background:var(--surf);border-bottom:1px solid var(--bdr);padding:0 24px;display:flex;overflow-x:auto;gap:0;position:sticky;top:60px;z-index:100}
+.nav-btn{padding:12px 16px;font-size:12px;font-weight:500;color:var(--mut);cursor:pointer;border:none;border-bottom:2px solid transparent;background:none;white-space:nowrap;transition:all .2s}
+.nav-btn:hover{color:var(--txt)}
+.nav-btn.on{color:var(--acc);border-bottom-color:var(--acc)}
+.filters{background:var(--surf2);padding:8px 24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--bdr);position:sticky;top:104px;z-index:99}
+.fl{font-size:10px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+select{background:var(--surf);border:1px solid var(--bdr);color:var(--txt);padding:6px 10px;border-radius:6px;font-size:11px;cursor:pointer;outline:none;font-family:'Inter',sans-serif}
+select:focus{border-color:var(--acc)}
+.rst-btn{background:none;border:1px solid var(--bdr);color:var(--mut);padding:6px 12px;border-radius:6px;font-size:11px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+.rst-btn:hover{border-color:var(--acc);color:var(--acc)}
+main{padding:20px 24px;max-width:1600px;margin:0 auto}
+.tab-panel{display:none}
+.tab-panel.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--surf);border:1px solid var(--bdr);border-top:2px solid var(--kc,#6c63ff);border-radius:10px;padding:14px}
+.kpi-lbl{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.kpi-val{font-size:22px;font-weight:700;color:var(--wht);line-height:1}
+.kpi-d{font-size:10px;margin-top:4px}
+.kpi-d.up{color:var(--grn)}.kpi-d.dn{color:var(--red)}.kpi-d.nt{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-bottom:12px}
+.card{background:var(--surf);border:1px solid var(--bdr);border-radius:10px;padding:14px}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:1100px){.c4,.c5,.c6,.c7,.c8{grid-column:span 6}}
+@media(max-width:680px){.c4,.c5,.c6,.c7,.c8,.c12{grid-column:span 12}.kpis{grid-template-columns:repeat(2,1fr)}}
+.ct{font-size:12px;font-weight:600;color:var(--txt);margin-bottom:2px}
+.cs{font-size:10px;color:var(--mut);margin-bottom:10px}
+.cw{position:relative}
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.li{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--mut)}
+.ld{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.brow{display:flex;align-items:center;gap:8px;margin:.35rem 0}
+.blbl{font-size:10px;color:var(--txt);min-width:82px}
+.btrk{flex:1;height:6px;background:var(--surf2);border-radius:3px;overflow:hidden}
+.bfll{height:100%;border-radius:3px;transition:width .7s ease}
+.bval{font-size:10px;color:var(--mut);min-width:36px;text-align:right;font-weight:500}
+.ins{background:var(--surf);border:1px solid var(--bdr);border-left:3px solid var(--ic,#6c63ff);border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:8px}
+.ins .it{font-size:11px;font-weight:600;color:var(--wht);margin-bottom:3px}
+.ins .ib{font-size:10px;color:var(--mut);line-height:1.6}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{background:var(--surf2);color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em;font-size:9px;padding:7px 8px;text-align:left;position:sticky;top:0}
+td{padding:6px 8px;border-bottom:1px solid var(--bdr);color:var(--txt)}
+tr:hover td{background:var(--surf2)}
+.tbl-wrap{overflow:auto;max-height:320px}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:600}
+.bg{background:rgba(0,212,170,.12);color:#00d4aa;border:1px solid rgba(0,212,170,.25)}
+.by{background:rgba(255,169,77,.12);color:#ffa94d;border:1px solid rgba(255,169,77,.25)}
+.bb{background:rgba(79,195,247,.12);color:#4fc3f7;border:1px solid rgba(79,195,247,.25)}
+.br{background:rgba(255,107,107,.12);color:#ff6b6b;border:1px solid rgba(255,107,107,.25)}
+#no-data{text-align:center;padding:60px 20px;color:var(--mut);font-size:14px;display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div><div class="logo-text">EV Adoption Analysis</div><div class="logo-sub">Global Intelligence Dashboard</div></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <span class="live-badge"><span class="live-dot"></span>Interactive</span>
+    <span style="font-size:10px;color:var(--mut)" id="data-count">70 records · 10 countries · 2018–2024</span>
+  </div>
+</header>
+
+<nav>
+  <button class="nav-btn on" onclick="showTab('overview',this)">🌍 Overview</button>
+  <button class="nav-btn" onclick="showTab('adoption',this)">📈 Adoption Trends</button>
+  <button class="nav-btn" onclick="showTab('infra',this)">🔌 Infrastructure</button>
+  <button class="nav-btn" onclick="showTab('policy',this)">🏛 Policy Impact</button>
+  <button class="nav-btn" onclick="showTab('mfr',this)">🏭 Manufacturers</button>
+  <button class="nav-btn" onclick="showTab('env',this)">🌱 Environment</button>
+  <button class="nav-btn" onclick="showTab('forecast',this)">🔮 Forecast</button>
+</nav>
+
+<div class="filters">
+  <span class="fl">Filters</span>
+  <div style="display:flex;align-items:center;gap:6px">
+    <label style="font-size:10px;color:var(--mut)">Country</label>
+    <select id="f-country" onchange="applyFilters()">
+      <option value="ALL">All Countries</option>
+      <option>USA</option><option>China</option><option>Germany</option><option>Norway</option>
+      <option>UK</option><option>France</option><option>Japan</option><option>India</option>
+      <option>Netherlands</option><option>Sweden</option>
+    </select>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px">
+    <label style="font-size:10px;color:var(--mut)">Region</label>
+    <select id="f-region" onchange="applyFilters()">
+      <option value="ALL">All Regions</option>
+      <option>Europe</option><option>North America</option><option>Asia Pacific</option>
+    </select>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px">
+    <label style="font-size:10px;color:var(--mut)">From</label>
+    <select id="f-from" onchange="applyFilters()">
+      <option>2018</option><option>2019</option><option>2020</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option>
+    </select>
+    <label style="font-size:10px;color:var(--mut)">To</label>
+    <select id="f-to" onchange="applyFilters()">
+      <option>2018</option><option>2019</option><option>2020</option><option>2021</option><option>2022</option><option>2023</option><option value="2024" selected>2024</option>
+    </select>
+  </div>
+  <button class="rst-btn" onclick="resetFilters()">↺ Reset</button>
+  <span id="filter-info" style="font-size:10px;color:var(--acc);margin-left:4px"></span>
+</div>
+
+<main>
+  <div id="no-data">⚠️ No data matches your current filters. Please adjust the filters above.</div>
+
+  <!-- OVERVIEW -->
+  <div id="tab-overview" class="tab-panel on">
+    <div class="kpis" id="kpi-overview"></div>
+    <div class="grid">
+      <div class="card c8">
+        <div class="ct">Global EV sales volume</div>
+        <div class="cs">Annual EV units sold — filtered selection · Hover bars for details</div>
+        <div class="leg"><span class="li"><span class="ld" style="background:#6c63ff"></span>EV Sales</span><span class="li"><span class="ld" style="background:#00d4aa"></span>Market Share %</span></div>
+        <div class="cw" style="height:220px"><canvas id="ch-global-sales" role="img" aria-label="Bar chart of EV sales by year"></canvas></div>
+      </div>
+      <div class="card c4">
+        <div class="ct">Country rankings (latest year)</div>
+        <div class="cs">EV share % of total auto sales</div>
+        <div id="rank-bars"></div>
+      </div>
+      <div class="card c12">
+        <div class="ct">EV market share trend by country</div>
+        <div class="cs">% of total vehicle sales · Hover lines to see exact values per country per year</div>
+        <div class="leg" id="leg-trend"></div>
+        <div class="cw" style="height:220px"><canvas id="ch-trend" role="img" aria-label="Line chart of EV market share by country"></canvas></div>
+      </div>
+    </div>
+    <div class="ig" id="insights-ov"></div>
+  </div>
+
+  <!-- ADOPTION TRENDS -->
+  <div id="tab-adoption" class="tab-panel">
+    <div class="grid">
+      <div class="card c12">
+        <div class="ct">EV sales + market share — country deep dive</div>
+        <div class="cs">Bars = units sold · Line = market share % · Select country · Hover for exact values</div>
+        <div style="margin-bottom:10px">
+          <select id="adp-country" onchange="renderAdoption()" style="width:180px">
+            <option>USA</option><option>China</option><option>Germany</option><option>Norway</option>
+            <option>UK</option><option>France</option><option>Japan</option><option>India</option><option>Netherlands</option><option>Sweden</option>
+          </select>
+        </div>
+        <div class="leg"><span class="li"><span class="ld" style="background:#6c63ff"></span>EV Sales (units)</span><span class="li"><span class="ld" style="background:#00d4aa"></span>Market Share %</span></div>
+        <div class="cw" style="height:260px"><canvas id="ch-adp-combo" role="img" aria-label="Combo chart of EV sales and market share for selected country"></canvas></div>
+      </div>
+      <div class="card c6">
+        <div class="ct">Year-over-year growth rate</div>
+        <div class="cs">% change in EV sales vs prior year · Hover bars for exact growth %</div>
+        <div class="cw" style="height:240px"><canvas id="ch-yoy" role="img" aria-label="Bar chart of YoY EV sales growth"></canvas></div>
+      </div>
+      <div class="card c6">
+        <div class="ct">Region sales mix</div>
+        <div class="cs">Cumulative EV sales share by region · Hover slices for totals</div>
+        <div class="cw" style="height:240px"><canvas id="ch-region-pie" role="img" aria-label="Doughnut chart of EV sales by region"></canvas></div>
+      </div>
+      <div class="card c12">
+        <div class="ct">Full dataset table</div>
+        <div class="cs">All filtered country-year records</div>
+        <div class="tbl-wrap"><table><thead><tr><th>Country</th><th>Region</th><th>Year</th><th>EV Sales</th><th>Total Auto Sales</th><th>Market Share %</th><th>Charging Stations</th><th>Avg Price USD</th><th>Status</th></tr></thead><tbody id="adp-tbody"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFRASTRUCTURE -->
+  <div id="tab-infra" class="tab-panel">
+    <div class="grid">
+      <div class="card c6">
+        <div class="ct">Charging stations growth</div>
+        <div class="cs">Public charging points over time · Hover for annual totals</div>
+        <div class="leg" id="leg-infra-stations"></div>
+        <div class="cw" style="height:240px"><canvas id="ch-infra-stations" role="img" aria-label="Stacked bar chart of charging stations"></canvas></div>
+      </div>
+      <div class="card c6">
+        <div class="ct">Infrastructure density (latest year)</div>
+        <div class="cs">Stations per 1,000 EVs sold · Higher = better coverage · Hover bars</div>
+        <div class="cw" style="height:240px"><canvas id="ch-infra-density" role="img" aria-label="Horizontal bar chart of infrastructure density"></canvas></div>
+      </div>
+      <div class="card c8">
+        <div class="ct">Charging infrastructure vs EV adoption</div>
+        <div class="cs">Scatter: charging stations vs market share % · Hover points for country + year details</div>
+        <div class="cw" style="height:260px"><canvas id="ch-infra-scatter" role="img" aria-label="Scatter chart of infrastructure vs adoption"></canvas></div>
+      </div>
+      <div class="card c4">
+        <div class="ct">Avg EV range over time</div>
+        <div class="cs">Fleet average km by year · Hover to see range values</div>
+        <div class="cw" style="height:260px"><canvas id="ch-range" role="img" aria-label="Line chart of average EV range"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POLICY -->
+  <div id="tab-policy" class="tab-panel">
+    <div class="grid">
+      <div class="card c6">
+        <div class="ct">Subsidy vs EV adoption scatter</div>
+        <div class="cs">Govt subsidy (USD) vs market share % · Hover points for country + year</div>
+        <div class="cw" style="height:260px"><canvas id="ch-pol-scatter" role="img" aria-label="Scatter of subsidy vs adoption"></canvas></div>
+      </div>
+      <div class="card c6">
+        <div class="ct">Avg EV share by subsidy tier</div>
+        <div class="cs">Impact of incentive level on adoption · Hover for average share</div>
+        <div class="cw" style="height:260px"><canvas id="ch-pol-tier" role="img" aria-label="Bar chart of EV share by subsidy tier"></canvas></div>
+      </div>
+      <div class="card c8">
+        <div class="ct">Policy landscape: subsidy vs market share (latest year)</div>
+        <div class="cs">Bars = subsidy amount · Line = EV share % · Hover for both metrics per country</div>
+        <div class="cw" style="height:240px"><canvas id="ch-pol-compare" role="img" aria-label="Combo chart of subsidy and market share by country"></canvas></div>
+      </div>
+      <div class="card c4">
+        <div class="ct">Oil price vs global EV share</div>
+        <div class="cs">Annual correlation · Hover to compare both axes</div>
+        <div class="cw" style="height:240px"><canvas id="ch-pol-oil" role="img" aria-label="Dual-axis line chart of oil price vs EV share"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANUFACTURERS -->
+  <div id="tab-mfr" class="tab-panel">
+    <div class="grid">
+      <div class="card c5">
+        <div class="ct">Manufacturer market share</div>
+        <div class="cs">Select year · Hover slices for % and sales</div>
+        <select id="mfr-year" onchange="renderMfr()" style="margin-bottom:8px">
+          <option>2021</option><option>2022</option><option>2023</option><option selected>2024</option>
+        </select>
+        <div class="leg" id="leg-mfr"></div>
+        <div class="cw" style="height:220px"><canvas id="ch-mfr-share" role="img" aria-label="Doughnut chart of manufacturer market share"></canvas></div>
+      </div>
+      <div class="card c7">
+        <div class="ct">Price vs range bubble chart</div>
+        <div class="cs">Bubble size = sales volume · Hover bubbles for model, price, range and sales</div>
+        <div class="cw" style="height:280px"><canvas id="ch-mfr-bubble" role="img" aria-label="Bubble chart of EV models by price and range"></canvas></div>
+      </div>
+      <div class="card c6">
+        <div class="ct">Sales by origin country</div>
+        <div class="cs">Cumulative manufacturer sales · Hover bars for totals</div>
+        <div class="cw" style="height:220px"><canvas id="ch-mfr-origin" role="img" aria-label="Horizontal bar chart of sales by origin country"></canvas></div>
+      </div>
+      <div class="card c6">
+        <div class="ct">Segment breakdown</div>
+        <div class="cs">Sales by vehicle type · Hover slices for details</div>
+        <div class="leg" id="leg-seg"></div>
+        <div class="cw" style="height:220px"><canvas id="ch-mfr-segment" role="img" aria-label="Doughnut chart of sales by segment"></canvas></div>
+      </div>
+      <div class="card c12">
+        <div class="ct">Top model performance table</div>
+        <div class="cs">All tracked EV models with specs</div>
+        <div class="tbl-wrap"><table><thead><tr><th>Year</th><th>Manufacturer</th><th>Model</th><th>Country</th><th>Segment</th><th>Sales</th><th>Range km</th><th>Price USD</th><th>Battery kWh</th></tr></thead><tbody id="mfr-tbody"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENVIRONMENT -->
+  <div id="tab-env" class="tab-panel">
+    <div class="kpis" id="kpi-env"></div>
+    <div class="grid">
+      <div class="card c8">
+        <div class="ct">Annual CO₂ reduction trend</div>
+        <div class="cs">Million metric tonnes saved vs ICE equivalent · Hover bars for annual totals</div>
+        <div class="cw" style="height:240px"><canvas id="ch-env-trend" role="img" aria-label="Bar chart of annual CO2 reduction"></canvas></div>
+      </div>
+      <div class="card c4">
+        <div class="ct">CO₂ reduction by country</div>
+        <div class="cs">Cumulative across filtered years · Hover for totals</div>
+        <div class="cw" style="height:240px"><canvas id="ch-env-country" role="img" aria-label="Horizontal bar chart of CO2 reduction by country"></canvas></div>
+      </div>
+      <div class="card c12">
+        <div class="ct">CO₂ savings projection to 2030</div>
+        <div class="cs">Historical data + linear projection · Hover for exact values per year</div>
+        <div class="leg"><span class="li"><span class="ld" style="background:#00d4aa"></span>Historical (actual)</span><span class="li"><span class="ld" style="background:rgba(0,212,170,.4)"></span>Projected (forecast)</span></div>
+        <div class="cw" style="height:220px"><canvas id="ch-env-proj" role="img" aria-label="Line chart of CO2 reduction projection to 2030"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORECAST -->
+  <div id="tab-forecast" class="tab-panel">
+    <div class="grid">
+      <div class="card c6">
+        <div class="ct">EV average price trend</div>
+        <div class="cs">Global avg price declining · Hover for year and price</div>
+        <div class="leg"><span class="li"><span class="ld" style="background:#ffa94d"></span>Avg EV price</span><span class="li"><span class="ld" style="background:#ff6b6b"></span>ICE parity ~$30K</span></div>
+        <div class="cw" style="height:240px"><canvas id="ch-fc-price" role="img" aria-label="Line chart of EV price trend"></canvas></div>
+      </div>
+      <div class="card c6">
+        <div class="ct">Global EV market share forecast to 2030</div>
+        <div class="cs">Trend projection · Hover for year and projected share %</div>
+        <div class="leg"><span class="li"><span class="ld" style="background:#6c63ff"></span>Historical</span><span class="li"><span class="ld" style="background:rgba(108,99,255,.4)"></span>Forecast</span></div>
+        <div class="cw" style="height:240px"><canvas id="ch-fc-share" role="img" aria-label="Line chart of EV market share forecast"></canvas></div>
+      </div>
+      <div class="card c8">
+        <div class="ct">Battery range & technology trend</div>
+        <div class="cs">Avg range and battery capacity · Hover for values</div>
+        <div class="leg"><span class="li"><span class="ld" style="background:#00d4aa"></span>Avg Range km</span><span class="li"><span class="ld" style="background:#ffa94d"></span>Battery kWh</span></div>
+        <div class="cw" style="height:220px"><canvas id="ch-fc-tech" role="img" aria-label="Line chart of battery and range trends"></canvas></div>
+      </div>
+      <div class="card c4">
+        <div class="ct">2030 scenario projections</div>
+        <div class="cs">Bull / Base / Bear by country · Hover bars</div>
+        <div class="leg"><span class="li"><span class="ld" style="background:#00d4aa"></span>Bull</span><span class="li"><span class="ld" style="background:#6c63ff"></span>Base</span><span class="li"><span class="ld" style="background:#ff6b6b"></span>Bear</span></div>
+        <div class="cw" style="height:220px"><canvas id="ch-fc-scenario" role="img" aria-label="Grouped bar chart of 2030 scenarios"></canvas></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer style="text-align:center;padding:24px;font-size:10px;color:var(--mut);border-top:1px solid var(--bdr)">
+  EV Adoption Analysis · Data: 2018–2024 · Built with Chart.js · <a href="https://github.com/yourusername/ev-adoption-analysis" style="color:var(--acc)">GitHub</a>
+</footer>
+
+<script>
+/* ── DATA ─────────────────────────────────────────────────────────────────── */
+const RAW=[
+  {y:2018,c:'USA',r:'North America',s:361307,t:17274000,p:2.09,ch:68800,rng:320,pr:52000,sub:7500,co2:.42,oil:71.3},
+  {y:2018,c:'China',r:'Asia Pacific',s:1256000,t:28080000,p:4.47,ch:308000,rng:280,pr:38000,sub:10000,co2:1.85,oil:71.3},
+  {y:2018,c:'Germany',r:'Europe',s:67504,t:3436000,p:1.97,ch:36100,rng:340,pr:55000,sub:6000,co2:.18,oil:71.3},
+  {y:2018,c:'Norway',r:'Europe',s:72008,t:147929,p:48.68,ch:14000,rng:380,pr:42000,sub:0,co2:.22,oil:71.3},
+  {y:2018,c:'UK',r:'Europe',s:59911,t:2367000,p:2.53,ch:15000,rng:310,pr:50000,sub:4500,co2:.17,oil:71.3},
+  {y:2018,c:'France',r:'Europe',s:46000,t:2173000,p:2.12,ch:13000,rng:290,pr:48000,sub:6000,co2:.12,oil:71.3},
+  {y:2018,c:'Japan',r:'Asia Pacific',s:128400,t:5272000,p:2.44,ch:29700,rng:250,pr:44000,sub:0,co2:.28,oil:71.3},
+  {y:2018,c:'India',r:'Asia Pacific',s:5600,t:3390000,p:.17,ch:920,rng:180,pr:18000,sub:1500,co2:.04,oil:71.3},
+  {y:2018,c:'Netherlands',r:'Europe',s:28940,t:443600,p:6.52,ch:38000,rng:360,pr:51000,sub:0,co2:.09,oil:71.3},
+  {y:2018,c:'Sweden',r:'Europe',s:42000,t:359000,p:11.70,ch:14000,rng:350,pr:49000,sub:6000,co2:.11,oil:71.3},
+  {y:2019,c:'USA',r:'North America',s:328000,t:17107000,p:1.92,ch:78200,rng:340,pr:49000,sub:7500,co2:.48,oil:64.4},
+  {y:2019,c:'China',r:'Asia Pacific',s:1206000,t:25769000,p:4.68,ch:516000,rng:300,pr:35000,sub:9000,co2:1.90,oil:64.4},
+  {y:2019,c:'Germany',r:'Europe',s:118400,t:3607000,p:3.28,ch:44300,rng:360,pr:54000,sub:6000,co2:.24,oil:64.4},
+  {y:2019,c:'Norway',r:'Europe',s:79437,t:142382,p:55.78,ch:17200,rng:400,pr:40000,sub:0,co2:.24,oil:64.4},
+  {y:2019,c:'UK',r:'Europe',s:72908,t:2311000,p:3.15,ch:19000,rng:330,pr:49000,sub:3500,co2:.21,oil:64.4},
+  {y:2019,c:'France',r:'Europe',s:62000,t:2211000,p:2.80,ch:16000,rng:310,pr:46000,sub:6000,co2:.16,oil:64.4},
+  {y:2019,c:'Japan',r:'Asia Pacific',s:148600,t:5195000,p:2.86,ch:32600,rng:270,pr:43000,sub:0,co2:.33,oil:64.4},
+  {y:2019,c:'India',r:'Asia Pacific',s:7500,t:3810000,p:.20,ch:1100,rng:200,pr:16000,sub:2000,co2:.06,oil:64.4},
+  {y:2019,c:'Netherlands',r:'Europe',s:72500,t:443000,p:16.36,ch:53000,rng:380,pr:50000,sub:0,co2:.14,oil:64.4},
+  {y:2019,c:'Sweden',r:'Europe',s:69000,t:356000,p:19.38,ch:18000,rng:370,pr:48000,sub:6000,co2:.18,oil:64.4},
+  {y:2020,c:'USA',r:'North America',s:295000,t:14578000,p:2.02,ch:94500,rng:380,pr:46000,sub:7500,co2:.44,oil:43.2},
+  {y:2020,c:'China',r:'Asia Pacific',s:1367000,t:25311000,p:5.40,ch:808000,rng:320,pr:32000,sub:7500,co2:2.10,oil:43.2},
+  {y:2020,c:'Germany',r:'Europe',s:394632,t:2918000,p:13.53,ch:44400,rng:380,pr:53000,sub:9000,co2:.68,oil:43.2},
+  {y:2020,c:'Norway',r:'Europe',s:105000,t:141000,p:74.47,ch:19000,rng:420,pr:38000,sub:0,co2:.32,oil:43.2},
+  {y:2020,c:'UK',r:'Europe',s:108205,t:1631000,p:6.63,ch:24500,rng:350,pr:48000,sub:3000,co2:.32,oil:43.2},
+  {y:2020,c:'France',r:'Europe',s:111200,t:1650000,p:6.74,ch:30000,rng:320,pr:45000,sub:7000,co2:.29,oil:43.2},
+  {y:2020,c:'Japan',r:'Asia Pacific',s:158600,t:4597000,p:3.45,ch:30800,rng:300,pr:42000,sub:0,co2:.35,oil:43.2},
+  {y:2020,c:'India',r:'Asia Pacific',s:5000,t:2370000,p:.21,ch:1400,rng:210,pr:15000,sub:3000,co2:.04,oil:43.2},
+  {y:2020,c:'Netherlands',r:'Europe',s:97000,t:355000,p:27.32,ch:76000,rng:400,pr:48000,sub:0,co2:.22,oil:43.2},
+  {y:2020,c:'Sweden',r:'Europe',s:113000,t:289000,p:39.10,ch:22000,rng:390,pr:47000,sub:6000,co2:.28,oil:43.2},
+  {y:2021,c:'USA',r:'North America',s:534177,t:15000000,p:3.56,ch:113600,rng:420,pr:45000,sub:7500,co2:.78,oil:68.2},
+  {y:2021,c:'China',r:'Asia Pacific',s:3521000,t:26270000,p:13.40,ch:1150000,rng:350,pr:30000,sub:5000,co2:5.40,oil:68.2},
+  {y:2021,c:'Germany',r:'Europe',s:681400,t:2623000,p:25.97,ch:60100,rng:400,pr:51000,sub:9000,co2:1.18,oil:68.2},
+  {y:2021,c:'Norway',r:'Europe',s:120000,t:133000,p:90.23,ch:20000,rng:450,pr:37000,sub:0,co2:.36,oil:68.2},
+  {y:2021,c:'UK',r:'Europe',s:190727,t:1647000,p:11.58,ch:30400,rng:370,pr:47000,sub:2500,co2:.56,oil:68.2},
+  {y:2021,c:'France',r:'Europe',s:170000,t:1660000,p:10.24,ch:50000,rng:340,pr:44000,sub:7000,co2:.45,oil:68.2},
+  {y:2021,c:'Japan',r:'Asia Pacific',s:215700,t:4447000,p:4.85,ch:30200,rng:320,pr:41000,sub:0,co2:.48,oil:68.2},
+  {y:2021,c:'India',r:'Asia Pacific',s:13000,t:3078000,p:.42,ch:1700,rng:230,pr:14000,sub:3500,co2:.11,oil:68.2},
+  {y:2021,c:'Netherlands',r:'Europe',s:167000,t:385000,p:43.38,ch:89000,rng:430,pr:47000,sub:0,co2:.38,oil:68.2},
+  {y:2021,c:'Sweden',r:'Europe',s:165000,t:294000,p:56.12,ch:27000,rng:410,pr:46000,sub:6000,co2:.42,oil:68.2},
+  {y:2022,c:'USA',r:'North America',s:807180,t:13749000,p:5.87,ch:130900,rng:480,pr:52000,sub:7500,co2:1.18,oil:100.9},
+  {y:2022,c:'China',r:'Asia Pacific',s:6887000,t:26864000,p:25.64,ch:1750000,rng:400,pr:28000,sub:3000,co2:10.50,oil:100.9},
+  {y:2022,c:'Germany',r:'Europe',s:833000,t:2651000,p:31.42,ch:75000,rng:430,pr:50000,sub:6000,co2:1.44,oil:100.9},
+  {y:2022,c:'Norway',r:'Europe',s:138000,t:133000,p:103.75,ch:22000,rng:480,pr:36000,sub:0,co2:.41,oil:100.9},
+  {y:2022,c:'UK',r:'Europe',s:267000,t:1614000,p:16.55,ch:37000,rng:390,pr:46000,sub:2000,co2:.78,oil:100.9},
+  {y:2022,c:'France',r:'Europe',s:210000,t:1530000,p:13.73,ch:62000,rng:360,pr:43000,sub:6000,co2:.55,oil:100.9},
+  {y:2022,c:'Japan',r:'Asia Pacific',s:300000,t:4201000,p:7.14,ch:31400,rng:350,pr:40000,sub:0,co2:.68,oil:100.9},
+  {y:2022,c:'India',r:'Asia Pacific',s:48000,t:3767000,p:1.27,ch:5000,rng:260,pr:12000,sub:5000,co2:.38,oil:100.9},
+  {y:2022,c:'Netherlands',r:'Europe',s:214000,t:363000,p:58.95,ch:102000,rng:460,pr:46000,sub:0,co2:.49,oil:100.9},
+  {y:2022,c:'Sweden',r:'Europe',s:204000,t:293000,p:69.63,ch:32000,rng:440,pr:45000,sub:6000,co2:.52,oil:100.9},
+  {y:2023,c:'USA',r:'North America',s:1189051,t:15618000,p:7.61,ch:168000,rng:540,pr:48000,sub:7500,co2:1.74,oil:82.5},
+  {y:2023,c:'China',r:'Asia Pacific',s:9495000,t:30090000,p:31.56,ch:2748000,rng:450,pr:25000,sub:2000,co2:14.50,oil:82.5},
+  {y:2023,c:'Germany',r:'Europe',s:524000,t:2840000,p:18.45,ch:90000,rng:460,pr:49000,sub:0,co2:.91,oil:82.5},
+  {y:2023,c:'Norway',r:'Europe',s:136000,t:126000,p:107.94,ch:24000,rng:510,pr:35000,sub:0,co2:.41,oil:82.5},
+  {y:2023,c:'UK',r:'Europe',s:315000,t:1903000,p:16.55,ch:54000,rng:410,pr:45000,sub:1500,co2:.92,oil:82.5},
+  {y:2023,c:'France',r:'Europe',s:280000,t:1770000,p:15.82,ch:100000,rng:380,pr:42000,sub:5000,co2:.73,oil:82.5},
+  {y:2023,c:'Japan',r:'Asia Pacific',s:370000,t:4780000,p:7.74,ch:33500,rng:380,pr:39000,sub:0,co2:.84,oil:82.5},
+  {y:2023,c:'India',r:'Asia Pacific',s:90000,t:4210000,p:2.14,ch:8000,rng:290,pr:11000,sub:6000,co2:.72,oil:82.5},
+  {y:2023,c:'Netherlands',r:'Europe',s:241000,t:355000,p:67.89,ch:120000,rng:490,pr:45000,sub:0,co2:.55,oil:82.5},
+  {y:2023,c:'Sweden',r:'Europe',s:218000,t:305000,p:71.48,ch:37000,rng:470,pr:44000,sub:5000,co2:.56,oil:82.5},
+  {y:2024,c:'USA',r:'North America',s:1600000,t:16200000,p:9.88,ch:210000,rng:580,pr:46000,sub:7500,co2:2.34,oil:78.1},
+  {y:2024,c:'China',r:'Asia Pacific',s:11000000,t:31500000,p:34.92,ch:3200000,rng:500,pr:22000,sub:1500,co2:16.80,oil:78.1},
+  {y:2024,c:'Germany',r:'Europe',s:480000,t:2950000,p:16.27,ch:110000,rng:490,pr:48000,sub:0,co2:.83,oil:78.1},
+  {y:2024,c:'Norway',r:'Europe',s:142000,t:120000,p:118.33,ch:26000,rng:540,pr:34000,sub:0,co2:.43,oil:78.1},
+  {y:2024,c:'UK',r:'Europe',s:380000,t:2050000,p:18.54,ch:72000,rng:430,pr:44000,sub:1000,co2:1.11,oil:78.1},
+  {y:2024,c:'France',r:'Europe',s:320000,t:1900000,p:16.84,ch:130000,rng:400,pr:41000,sub:4000,co2:.83,oil:78.1},
+  {y:2024,c:'Japan',r:'Asia Pacific',s:450000,t:4950000,p:9.09,ch:35800,rng:410,pr:38000,sub:0,co2:1.02,oil:78.1},
+  {y:2024,c:'India',r:'Asia Pacific',s:178000,t:4800000,p:3.71,ch:12000,rng:320,pr:10000,sub:8000,co2:1.42,oil:78.1},
+  {y:2024,c:'Netherlands',r:'Europe',s:260000,t:365000,p:71.23,ch:142000,rng:520,pr:44000,sub:0,co2:.59,oil:78.1},
+  {y:2024,c:'Sweden',r:'Europe',s:235000,t:318000,p:73.90,ch:43000,rng:500,pr:43000,sub:4500,co2:.60,oil:78.1},
+];
+
+const MFR=[
+  {y:2021,m:'Tesla',mc:'USA',mo:'Model 3',s:500000,seg:'Sedan',rng:576,pr:43990,kwh:82},
+  {y:2021,m:'Tesla',mc:'USA',mo:'Model Y',s:440000,seg:'SUV',rng:531,pr:53990,kwh:82},
+  {y:2021,m:'BYD',mc:'China',mo:'Han EV',s:198000,seg:'Sedan',rng:605,pr:33000,kwh:77},
+  {y:2021,m:'BYD',mc:'China',mo:'Song Plus',s:180000,seg:'SUV',rng:505,pr:25000,kwh:71},
+  {y:2021,m:'SAIC-GM-Wuling',mc:'China',mo:'Mini EV',s:426000,seg:'Microcar',rng:170,pr:4500,kwh:13},
+  {y:2021,m:'Volkswagen',mc:'Germany',mo:'ID.4',s:99000,seg:'SUV',rng:520,pr:38990,kwh:82},
+  {y:2021,m:'Hyundai',mc:'South Korea',mo:'Ioniq 5',s:28000,seg:'SUV',rng:481,pr:43900,kwh:77},
+  {y:2021,m:'Renault',mc:'France',mo:'Zoe',s:98000,seg:'Hatchback',rng:395,pr:32000,kwh:52},
+  {y:2021,m:'BMW',mc:'Germany',mo:'i3',s:26000,seg:'Hatchback',rng:310,pr:44450,kwh:42},
+  {y:2021,m:'Nissan',mc:'Japan',mo:'Leaf',s:88000,seg:'Hatchback',rng:364,pr:28040,kwh:62},
+  {y:2022,m:'Tesla',mc:'USA',mo:'Model 3',s:536000,seg:'Sedan',rng:576,pr:43990,kwh:82},
+  {y:2022,m:'Tesla',mc:'USA',mo:'Model Y',s:754000,seg:'SUV',rng:531,pr:53990,kwh:82},
+  {y:2022,m:'BYD',mc:'China',mo:'Han EV',s:256000,seg:'Sedan',rng:605,pr:31000,kwh:77},
+  {y:2022,m:'BYD',mc:'China',mo:'Atto 3',s:162000,seg:'SUV',rng:480,pr:27000,kwh:60},
+  {y:2022,m:'SAIC-GM-Wuling',mc:'China',mo:'Mini EV',s:553000,seg:'Microcar',rng:200,pr:4800,kwh:14},
+  {y:2022,m:'Volkswagen',mc:'Germany',mo:'ID.4',s:139000,seg:'SUV',rng:520,pr:38990,kwh:82},
+  {y:2022,m:'Hyundai',mc:'South Korea',mo:'Ioniq 6',s:50000,seg:'Sedan',rng:614,pr:41450,kwh:77},
+  {y:2022,m:'Renault',mc:'France',mo:'Megane E-Tech',s:28000,seg:'Hatchback',rng:470,pr:36500,kwh:60},
+  {y:2022,m:'BMW',mc:'Germany',mo:'iX',s:35000,seg:'SUV',rng:630,pr:87100,kwh:111},
+  {y:2022,m:'Nissan',mc:'Japan',mo:'Leaf',s:56000,seg:'Hatchback',rng:364,pr:28040,kwh:62},
+  {y:2023,m:'Tesla',mc:'USA',mo:'Model 3',s:530000,seg:'Sedan',rng:629,pr:40240,kwh:82},
+  {y:2023,m:'Tesla',mc:'USA',mo:'Model Y',s:1200000,seg:'SUV',rng:531,pr:47490,kwh:82},
+  {y:2023,m:'BYD',mc:'China',mo:'Seal',s:300000,seg:'Sedan',rng:700,pr:31000,kwh:82},
+  {y:2023,m:'BYD',mc:'China',mo:'Song Plus',s:430000,seg:'SUV',rng:530,pr:24000,kwh:71},
+  {y:2023,m:'SAIC-GM-Wuling',mc:'China',mo:'Mini EV',s:490000,seg:'Microcar',rng:200,pr:5000,kwh:14},
+  {y:2023,m:'Volkswagen',mc:'Germany',mo:'ID.4',s:150000,seg:'SUV',rng:520,pr:38995,kwh:82},
+  {y:2023,m:'Hyundai',mc:'South Korea',mo:'Ioniq 6',s:80000,seg:'Sedan',rng:614,pr:38615,kwh:77},
+  {y:2023,m:'Mercedes',mc:'Germany',mo:'EQS',s:28000,seg:'Sedan',rng:770,pr:104400,kwh:107},
+  {y:2023,m:'BMW',mc:'Germany',mo:'i4',s:60000,seg:'Sedan',rng:590,pr:66900,kwh:84},
+  {y:2023,m:'Nissan',mc:'Japan',mo:'Ariya',s:40000,seg:'SUV',rng:400,pr:43900,kwh:87},
+  {y:2024,m:'Tesla',mc:'USA',mo:'Model 3',s:480000,seg:'Sedan',rng:629,pr:38990,kwh:82},
+  {y:2024,m:'Tesla',mc:'USA',mo:'Model Y',s:1350000,seg:'SUV',rng:531,pr:43990,kwh:82},
+  {y:2024,m:'BYD',mc:'China',mo:'Seal',s:420000,seg:'Sedan',rng:700,pr:28000,kwh:82},
+  {y:2024,m:'BYD',mc:'China',mo:'Seagull',s:680000,seg:'Hatchback',rng:405,pr:10000,kwh:38},
+  {y:2024,m:'SAIC-GM-Wuling',mc:'China',mo:'Mini EV',s:420000,seg:'Microcar',rng:200,pr:5200,kwh:14},
+  {y:2024,m:'Volkswagen',mc:'Germany',mo:'ID.7',s:80000,seg:'Sedan',rng:700,pr:56995,kwh:86},
+  {y:2024,m:'Hyundai',mc:'South Korea',mo:'Ioniq 5N',s:45000,seg:'SUV',rng:455,pr:66000,kwh:84},
+  {y:2024,m:'Mercedes',mc:'Germany',mo:'EQB',s:42000,seg:'SUV',rng:419,pr:54950,kwh:66},
+  {y:2024,m:'BMW',mc:'Germany',mo:'i5',s:55000,seg:'Sedan',rng:582,pr:67900,kwh:84},
+  {y:2024,m:'Lucid',mc:'USA',mo:'Air',s:9000,seg:'Sedan',rng:837,pr:69900,kwh:118},
+];
+
+/* ── COLORS ───────────────────────────────────────────────────────────────── */
+const CC=['#6c63ff','#00d4aa','#ff6b6b','#ffa94d','#4fc3f7','#a29bfe','#fd79a8','#55efc4','#fdcb6e','#e17055'];
+const COUNTRIES=['USA','China','Germany','Norway','UK','France','Japan','India','Netherlands','Sweden'];
+
+/* ── FILTER STATE ─────────────────────────────────────────────────────────── */
+let F={country:'ALL',region:'ALL',from:2018,to:2024};
+let activeTab='overview';
+const charts={};
+
+function fd(){
+  return RAW.filter(d=>
+    (F.country==='ALL'||d.c===F.country)&&
+    (F.region==='ALL'||d.r===F.region)&&
+    d.y>=F.from&&d.y<=F.to
+  );
+}
+
+function applyFilters(){
+  F.country=document.getElementById('f-country').value;
+  F.region=document.getElementById('f-region').value;
+  F.from=+document.getElementById('f-from').value;
+  F.to=+document.getElementById('f-to').value;
+  const d=fd();
+  const info=[];
+  if(F.country!=='ALL') info.push(F.country);
+  if(F.region!=='ALL') info.push(F.region);
+  if(F.from!==2018||F.to!==2024) info.push(F.from+'–'+F.to);
+  document.getElementById('filter-info').textContent=info.length?'Filtering: '+info.join(' · '):'';
+  document.getElementById('data-count').textContent=d.length+' records · '+[...new Set(d.map(x=>x.c))].length+' countries · '+F.from+'–'+F.to;
+  document.getElementById('no-data').style.display=d.length?'none':'block';
+  if(d.length) renderAll();
+}
+
+function resetFilters(){
+  F={country:'ALL',region:'ALL',from:2018,to:2024};
+  document.getElementById('f-country').value='ALL';
+  document.getElementById('f-region').value='ALL';
+  document.getElementById('f-from').value='2018';
+  document.getElementById('f-to').value='2024';
+  document.getElementById('filter-info').textContent='';
+  document.getElementById('data-count').textContent='70 records · 10 countries · 2018–2024';
+  document.getElementById('no-data').style.display='none';
+  renderAll();
+}
+
+/* ── CHART UTILS ──────────────────────────────────────────────────────────── */
+function mk(id,type,labels,datasets,opts={}){
+  const el=document.getElementById(id);
+  if(!el) return;
+  if(charts[id]) charts[id].destroy();
+  charts[id]=new Chart(el,{
+    type,
+    data:{labels,datasets},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'rgba(26,29,39,0.97)',
+          borderColor:'rgba(108,99,255,0.5)',
+          borderWidth:1,
+          titleColor:'#e8eaf6',
+          bodyColor:'#8892b0',
+          padding:10,
+          cornerRadius:8,
+          callbacks:{}
+        }
+      },
+      ...opts
+    }
+  });
+  return charts[id];
+}
+
+function fmt(n){return n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':String(n)}
+
+/* ── YEARS HELPER ─────────────────────────────────────────────────────────── */
+function getYears(){
+  const d=fd();
+  return [...new Set(d.map(x=>x.y))].sort((a,b)=>a-b);
+}
+function getCountries(){
+  const d=fd();
+  return [...new Set(d.map(x=>x.c))];
+}
+
+/* ══════════════════════════════════ OVERVIEW ═══════════════════════════════ */
+function renderOverview(){
+  const d=fd();
+  if(!d.length) return;
+  const years=getYears();
+  const countries=getCountries();
+  const latestY=Math.max(...d.map(x=>x.y));
+  const latest=d.filter(x=>x.y===latestY);
+
+  // KPIs
+  const totEV=latest.reduce((a,b)=>a+b.s,0);
+  const avgSh=(latest.reduce((a,b)=>a+b.p,0)/latest.length).toFixed(1);
+  const totCh=latest.reduce((a,b)=>a+b.ch,0);
+  const totCO2=d.reduce((a,b)=>a+b.co2,0).toFixed(1);
+  const avgPr=Math.round(latest.reduce((a,b)=>a+b.pr,0)/latest.length);
+  document.getElementById('kpi-overview').innerHTML=`
+    <div class="kpi" style="--kc:#6c63ff"><div class="kpi-lbl">Total EV Sales (${latestY})</div><div class="kpi-val">${fmt(totEV)}</div><div class="kpi-d up">↑ Filtered selection</div></div>
+    <div class="kpi" style="--kc:#00d4aa"><div class="kpi-lbl">Avg Market Share</div><div class="kpi-val">${avgSh}%</div><div class="kpi-d up">↑ Growing</div></div>
+    <div class="kpi" style="--kc:#ffa94d"><div class="kpi-lbl">Charging Stations</div><div class="kpi-val">${fmt(totCh)}</div><div class="kpi-d up">↑ Expanding</div></div>
+    <div class="kpi" style="--kc:#ff6b6b"><div class="kpi-lbl">CO₂ Saved (All Yrs)</div><div class="kpi-val">${totCO2}M t</div><div class="kpi-d up">↑ Cumulative</div></div>
+    <div class="kpi" style="--kc:#4fc3f7"><div class="kpi-lbl">Avg EV Price</div><div class="kpi-val">$${Math.round(avgPr/1000)}K</div><div class="kpi-d dn">↓ Falling</div></div>
+  `;
+
+  // Global sales bar + share line
+  const salesByYear=years.map(y=>d.filter(x=>x.y===y).reduce((a,b)=>a+b.s,0));
+  const shareByYear=years.map(y=>{const yd=d.filter(x=>x.y===y);return+(yd.reduce((a,b)=>a+b.p,0)/yd.length).toFixed(2)});
+  mk('ch-global-sales','bar',years,[
+    {type:'bar',label:'EV Sales',data:salesByYear,backgroundColor:'#6c63ff99',borderColor:'#6c63ff',borderWidth:1,borderRadius:5,yAxisID:'y'},
+    {type:'line',label:'Avg Market Share %',data:shareByYear,borderColor:'#00d4aa',backgroundColor:'transparent',tension:.4,borderWidth:2.5,pointRadius:4,pointHoverRadius:7,yAxisID:'y1'}
+  ],{
+    scales:{
+      y:{ticks:{callback:v=>fmt(v)},grid:{color:'#2d315044'}},
+      y1:{position:'right',ticks:{callback:v=>v+'%'},grid:{display:false}}
+    },
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:'rgba(26,29,39,.97)',borderColor:'#6c63ff55',borderWidth:1,
+      titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+      callbacks:{
+        title:ctx=>'Year: '+ctx[0].label,
+        label:ctx=>ctx.dataset.label===('EV Sales')?` EV Sales: ${fmt(ctx.raw)}`  :` Avg Market Share: ${ctx.raw}%`
+      }
+    }}
+  });
+
+  // Trend lines
+  const legEl=document.getElementById('leg-trend');
+  legEl.innerHTML=countries.map((c,i)=>`<span class="li"><span class="ld" style="background:${CC[i%10]}"></span>${c}</span>`).join('');
+  const trendDS=countries.map((c,i)=>({
+    label:c,
+    data:years.map(y=>{const r=d.find(x=>x.c===c&&x.y===y);return r?+r.p.toFixed(2):null}),
+    borderColor:CC[i%10],backgroundColor:'transparent',tension:.4,borderWidth:2,
+    pointRadius:4,pointHoverRadius:8,spanGaps:true
+  }));
+  mk('ch-trend','line',years,trendDS,{
+    scales:{y:{ticks:{callback:v=>v+'%'},grid:{color:'#2d315044'}}},
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:'rgba(26,29,39,.97)',borderColor:'#2d3150',borderWidth:1,
+      titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+      callbacks:{
+        title:ctx=>'Year: '+ctx[0].label,
+        label:ctx=>` ${ctx.dataset.label}: ${ctx.raw}% market share`
+      }
+    }}
+  });
+
+  // Rankings
+  const rank=latest.map(x=>({c:x.c,p:+x.p.toFixed(1)})).sort((a,b)=>b.p-a.p);
+  const maxP=rank[0].p;
+  document.getElementById('rank-bars').innerHTML=rank.slice(0,8).map((x,i)=>`
+    <div class="brow">
+      <div class="blbl">${x.c}</div>
+      <div class="btrk"><div class="bfll" style="width:${(x.p/maxP*100).toFixed(0)}%;background:${CC[i%10]}"></div></div>
+      <div class="bval">${x.p}%</div>
+    </div>`).join('');
+
+  // Insights
+  const leader=rank[0];
+  const fastest=countries.map(c=>{
+    const arr=d.filter(x=>x.c===c).sort((a,b)=>a.y-b.y);
+    return{c,g:arr.length>1?(arr[arr.length-1].s/arr[0].s-1)*100:0};
+  }).sort((a,b)=>b.g-a.g)[0];
+  document.getElementById('insights-ov').innerHTML=`
+    <div class="ins" style="--ic:#6c63ff"><div class="it">🏆 Market leader</div><div class="ib">${leader.c} leads with <strong style="color:#e8eaf6">${leader.p}%</strong> EV market share in the filtered selection — a benchmark in clean transport.</div></div>
+    <div class="ins" style="--ic:#00d4aa"><div class="it">🚀 Fastest growing</div><div class="ib">${fastest.c} achieved <strong style="color:#e8eaf6">${fastest.g.toFixed(0)}%</strong> total EV sales growth across the selected period.</div></div>
+    <div class="ins" style="--ic:#ffa94d"><div class="it">⚡ Infrastructure</div><div class="ib">Charging infrastructure growth closely tracks EV adoption — the correlation is strong across all filtered markets.</div></div>
+    <div class="ins" style="--ic:#ff6b6b"><div class="it">🌱 Climate impact</div><div class="ib">Selected markets have collectively prevented <strong style="color:#e8eaf6">${totCO2}M metric tonnes</strong> of CO₂ emissions across the filtered period.</div></div>
+  `;
+}
+
+/* ══════════════════════════════════ ADOPTION ════════════════════════════════ */
+function renderAdoption(){
+  const d=fd();
+  if(!d.length) return;
+  const years=getYears();
+  const selC=document.getElementById('adp-country').value;
+  const cd=d.filter(x=>x.c===selC).sort((a,b)=>a.y-b.y);
+
+  // Combo
+  if(charts['ch-adp-combo']) charts['ch-adp-combo'].destroy();
+  const el=document.getElementById('ch-adp-combo');
+  if(el&&cd.length){
+    charts['ch-adp-combo']=new Chart(el,{type:'bar',data:{labels:cd.map(x=>x.y),datasets:[
+      {type:'bar',label:'EV Sales (units)',data:cd.map(x=>x.s),backgroundColor:'#6c63ff88',borderColor:'#6c63ff',borderWidth:1,borderRadius:4,yAxisID:'y'},
+      {type:'line',label:'Market Share %',data:cd.map(x=>+x.p.toFixed(2)),borderColor:'#00d4aa',backgroundColor:'transparent',tension:.4,borderWidth:2.5,pointRadius:5,pointHoverRadius:9,yAxisID:'y1'}
+    ]},options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{
+        backgroundColor:'rgba(26,29,39,.97)',borderColor:'#00d4aa55',borderWidth:1,
+        titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+        callbacks:{
+          title:ctx=>`${selC} — Year: ${ctx[0].label}`,
+          label:ctx=>ctx.dataset.label==='EV Sales (units)'?` EV Sales: ${fmt(ctx.raw)} units`:` Market Share: ${ctx.raw}%`
+        }
+      }},
+      scales:{
+        y:{ticks:{callback:v=>fmt(v)},grid:{color:'#2d315044'}},
+        y1:{position:'right',ticks:{callback:v=>v+'%'},grid:{display:false}}
+      }
+    }});
+  }
+
+  // YoY
+  const yoy=[]; const yoyLabels=[];
+  for(let i=1;i<cd.length;i++){
+    yoyLabels.push(cd[i].y);
+    yoy.push(+((cd[i].s/cd[i-1].s-1)*100).toFixed(1));
+  }
+  mk('ch-yoy','bar',yoyLabels,[{
+    label:'YoY Growth %',data:yoy,
+    backgroundColor:yoy.map(v=>v>=0?'#00d4aa88':'#ff6b6b88'),
+    borderColor:yoy.map(v=>v>=0?'#00d4aa':'#ff6b6b'),
+    borderWidth:1,borderRadius:4
+  }],{
+    scales:{y:{ticks:{callback:v=>v+'%'},grid:{color:'#2d315044'}}},
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:'rgba(26,29,39,.97)',borderColor:'#2d3150',borderWidth:1,
+      titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+      callbacks:{
+        title:ctx=>`${selC} — ${ctx[0].label} vs ${+ctx[0].label-1}`,
+        label:ctx=>` YoY Growth: ${ctx.raw>0?'+':''}${ctx.raw}% (${ctx.raw>0?'increase':'decrease'} in EV sales)`
+      }
+    }}
+  });
+
+  // Region pie
+  const regions=['Europe','North America','Asia Pacific'];
+  const regSales=regions.map(r=>d.filter(x=>x.r===r).reduce((a,b)=>a+b.s,0));
+  mk('ch-region-pie','doughnut',regions,[{
+    data:regSales,backgroundColor:['#6c63ff','#ff6b6b','#00d4aa'],borderWidth:0,hoverOffset:8
+  }],{cutout:'55%',plugins:{legend:{display:false},tooltip:{
+    backgroundColor:'rgba(26,29,39,.97)',borderColor:'#2d3150',borderWidth:1,
+    titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+    callbacks:{
+      title:ctx=>'Region: '+ctx[0].label,
+      label:ctx=>` Total EV Sales: ${fmt(ctx.raw)} units (${((ctx.raw/regSales.reduce((a,b)=>a+b,0))*100).toFixed(1)}%)`
+    }
+  }}});
+
+  // Table
+  const tbody=document.getElementById('adp-tbody');
+  if(tbody){
+    tbody.innerHTML=d.sort((a,b)=>a.c.localeCompare(b.c)||a.y-b.y).map(row=>{
+      const cls=row.p>50?'bg':row.p>15?'by':row.p>5?'bb':'br';
+      const lbl=row.p>50?'Leader':row.p>15?'High':row.p>5?'Growing':'Early';
+      return`<tr><td>${row.c}</td><td>${row.r}</td><td>${row.y}</td><td>${fmt(row.s)}</td><td>${fmt(row.t)}</td><td>${row.p.toFixed(2)}%</td><td>${fmt(row.ch)}</td><td>$${row.pr.toLocaleString()}</td><td><span class="badge ${cls}">${lbl}</span></td></tr>`;
+    }).join('');
+  }
+}
+
+/* ══════════════════════════════════ INFRA ═══════════════════════════════════ */
+function renderInfra(){
+  const d=fd();
+  if(!d.length) return;
+  const years=getYears();
+  const countries=getCountries();
+
+  // Stacked stations
+  const legEl=document.getElementById('leg-infra-stations');
+  legEl.innerHTML=countries.slice(0,5).map((c,i)=>`<span class="li"><span class="ld" style="background:${CC[i]}"></span>${c}</span>`).join('');
+  mk('ch-infra-stations','bar',years,
+    countries.slice(0,5).map((c,i)=>({
+      label:c,data:years.map(y=>d.find(x=>x.c===c&&x.y===y)?.ch||0),
+      backgroundColor:CC[i]+'99',borderRadius:2,stack:'a'
+    })),{
+      scales:{y:{stacked:true,ticks:{callback:v=>fmt(v)},grid:{color:'#2d315044'}},x:{stacked:true}},
+      plugins:{legend:{display:false},tooltip:{
+        backgroundColor:'rgba(26,29,39,.97)',borderColor:'#2d3150',borderWidth:1,
+        titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+        callbacks:{
+          title:ctx=>'Year: '+ctx[0].label+' — Charging Stations',
+          label:ctx=>` ${ctx.dataset.label}: ${fmt(ctx.raw)} stations`
+        }
+      }}
+    }
+  );
+
+  // Density horizontal
+  const latestY=Math.max(...d.map(x=>x.y));
+  const latest=d.filter(x=>x.y===latestY);
+  const density=latest.map(x=>({c:x.c,v:+(x.ch/x.s*1000).toFixed(1)})).sort((a,b)=>b.v-a.v);
+  mk('ch-infra-density','bar',density.map(x=>x.c),[{
+    label:'Stations per 1,000 EVs',data:density.map(x=>x.v),
+    backgroundColor:density.map((_,i)=>CC[i%10]+'bb'),borderRadius:4
+  }],{indexAxis:'y',
+    scales:{x:{ticks:{},grid:{color:'#2d315044'}}},
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:'rgba(26,29,39,.97)',borderColor:'#2d3150',borderWidth:1,
+      titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+      callbacks:{
+        title:ctx=>`${ctx[0].label} — Infrastructure Density (${latestY})`,
+        label:ctx=>` ${ctx.raw} charging stations per 1,000 EVs sold`
+      }
+    }}
+  });
+
+  // Scatter
+  const scatterPts=d.map(x=>({x:x.ch,y:+x.p.toFixed(2),label:`${x.c} (${x.y})`}));
+  mk('ch-infra-scatter','scatter',null,[{
+    label:'Country-Year',data:scatterPts.map(p=>({x:p.x,y:p.y})),
+    backgroundColor:'#6c63ffaa',pointRadius:5,pointHoverRadius:9
+  }],{
+    scales:{
+      x:{title:{display:true,text:'Charging Stations',color:'#8892b0'},ticks:{callback:v=>fmt(v)},grid:{color:'#2d315044'}},
+      y:{title:{display:true,text:'EV Market Share %',color:'#8892b0'},ticks:{callback:v=>v+'%'},grid:{color:'#2d315044'}}
+    },
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:'rgba(26,29,39,.97)',borderColor:'#6c63ff55',borderWidth:1,
+      titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+      callbacks:{
+        title:ctx=>{const p=scatterPts[ctx[0].dataIndex];return p.label},
+        label:ctx=>[` Charging Stations: ${fmt(ctx.raw.x)}`,` EV Market Share: ${ctx.raw.y}%`]
+      }
+    }}
+  });
+
+  // Range by year
+  const rangeByYear=years.map(y=>{const yd=d.filter(x=>x.y===y);return+(yd.reduce((a,b)=>a+b.rng,0)/yd.length).toFixed(0)});
+  mk('ch-range','line',years,[{
+    label:'Avg EV Range (km)',data:rangeByYear,borderColor:'#00d4aa',
+    backgroundColor:'rgba(0,212,170,.08)',tension:.4,fill:true,borderWidth:2.5,
+    pointRadius:5,pointHoverRadius:9
+  }],{
+    scales:{y:{ticks:{callback:v=>v+' km'},grid:{color:'#2d315044'}}},
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:'rgba(26,29,39,.97)',borderColor:'#00d4aa55',borderWidth:1,
+      titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+      callbacks:{
+        title:ctx=>'Year: '+ctx[0].label,
+        label:ctx=>` Avg EV Range: ${ctx.raw} km (fleet average across filtered markets)`
+      }
+    }}
+  });
+}
+
+/* ══════════════════════════════════ POLICY ═════════════════════════════════ */
+function renderPolicy(){
+  const d=fd();
+  if(!d.length) return;
+  const years=getYears();
+
+  // Scatter subsidy vs share
+  const pts=d.map(x=>({x:x.sub,y:+x.p.toFixed(2),label:`${x.c} (${x.y})`}));
+  mk('ch-pol-scatter','scatter',null,[{
+    label:'Observations',data:pts.map(p=>({x:p.x,y:p.y})),
+    backgroundColor:'#6c63ffaa',pointRadius:5,pointHoverRadius:9
+  }],{
+    scales:{
+      x:{title:{display:true,text:'Govt Subsidy (USD)',color:'#8892b0'},ticks:{callback:v=>'$'+v.toLocaleString()},grid:{color:'#2d315044'}},
+      y:{title:{display:true,text:'EV Market Share %',color:'#8892b0'},ticks:{callback:v=>v+'%'},grid:{color:'#2d315044'}}
+    },
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:'rgba(26,29,39,.97)',borderColor:'#6c63ff55',borderWidth:1,
+      titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+      callbacks:{
+        title:ctx=>{const p=pts[ctx[0].dataIndex];return p.label},
+        label:ctx=>[` Govt Subsidy: $${ctx.raw.x.toLocaleString()}`,` EV Market Share: ${ctx.raw.y}%`]
+      }
+    }}
+  });
+
+  // Tier bar
+  const tiers=[{l:'No Subsidy',min:-1,max:0},{l:'Low (<$3k)',min:1,max:3000},{l:'Medium ($3–6k)',min:3001,max:6000},{l:'High (>$6k)',min:6001,max:99999}];
+  const tierAvg=tiers.map(t=>{
+    const sub=d.filter(x=>x.sub>t.min&&x.sub<=t.max);
+    return sub.length?+(sub.reduce((a,b)=>a+b.p,0)/sub.length).toFixed(2):0;
+  });
+  const tierCounts=tiers.map(t=>d.filter(x=>x.sub>t.min&&x.sub<=t.max).length);
+  mk('ch-pol-tier','bar',tiers.map(t=>t.l),[{
+    label:'Avg EV Share %',data:tierAvg,backgroundColor:CC.slice(0,4).map(c=>c+'bb'),borderRadius:5
+  }],{
+    scales:{y:{ticks:{callback:v=>v+'%'},grid:{color:'#2d315044'}}},
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:'rgba(26,29,39,.97)',borderColor:'#2d3150',borderWidth:1,
+      titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+      callbacks:{
+        title:ctx=>'Subsidy tier: '+ctx[0].label,
+        label:(ctx,i)=>` Avg EV Market Share: ${ctx.raw}% (based on ${tierCounts[ctx.dataIndex]} observations)`
+      }
+    }}
+  });
+
+  // Compare latest year
+  const latestY=Math.max(...d.map(x=>x.y));
+  const lat=d.filter(x=>x.y===latestY).sort((a,b)=>b.sub-a.sub);
+  if(charts['ch-pol-compare']) charts['ch-pol-compare'].destroy();
+  const el=document.getElementById('ch-pol-compare');
+  if(el&&lat.length){
+    charts['ch-pol-compare']=new Chart(el,{type:'bar',data:{labels:lat.map(x=>x.c),datasets:[
+      {type:'bar',label:'Govt Subsidy (USD)',data:lat.map(x=>x.sub),backgroundColor:'#ffa94d88',borderColor:'#ffa94d',borderWidth:1,borderRadius:4,yAxisID:'y'},
+      {type:'line',label:'EV Market Share %',data:lat.map(x=>+x.p.toFixed(2)),borderColor:'#6c63ff',backgroundColor:'transparent',tension:.3,borderWidth:2.5,pointRadius:5,pointHoverRadius:9,yAxisID:'y1'}
+    ]},options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{
+        backgroundColor:'rgba(26,29,39,.97)',borderColor:'#ffa94d55',borderWidth:1,
+        titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+        callbacks:{
+          title:ctx=>`${ctx[0].label} — Policy Data (${latestY})`,
+          label:ctx=>ctx.dataset.label==='Govt Subsidy (USD)'?` Govt Subsidy: $${ctx.raw.toLocaleString()}`:` EV Market Share: ${ctx.raw}%`
+        }
+      }},
+      scales:{
+        y:{ticks:{callback:v=>'$'+v.toLocaleString()},grid:{color:'#2d315044'}},
+        y1:{position:'right',ticks:{callback:v=>v+'%'},grid:{display:false}}
+      }
+    }});
+  }
+
+  // Oil vs share
+  const oilByYear=years.map(y=>d.find(x=>x.y===y)?.oil||0);
+  const shareByYear=years.map(y=>{const yd=d.filter(x=>x.y===y);return+(yd.reduce((a,b)=>a+b.p,0)/yd.length).toFixed(2)});
+  if(charts['ch-pol-oil']) charts['ch-pol-oil'].destroy();
+  const el2=document.getElementById('ch-pol-oil');
+  if(el2){
+    charts['ch-pol-oil']=new Chart(el2,{type:'line',data:{labels:years,datasets:[
+      {label:'Oil Price ($/bbl)',data:oilByYear,borderColor:'#ffa94d',backgroundColor:'transparent',tension:.4,borderWidth:2,pointRadius:4,pointHoverRadius:8,yAxisID:'y'},
+      {label:'Avg EV Share %',data:shareByYear,borderColor:'#6c63ff',backgroundColor:'transparent',tension:.4,borderWidth:2,pointRadius:4,pointHoverRadius:8,yAxisID:'y1'}
+    ]},options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{
+        backgroundColor:'rgba(26,29,39,.97)',borderColor:'#2d3150',borderWidth:1,
+        titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+        mode:'index',intersect:false,
+        callbacks:{
+          title:ctx=>'Year: '+ctx[0].label,
+          label:ctx=>ctx.dataset.label==='Oil Price ($/bbl)'?` Brent Crude: $${ctx.raw}/barrel`:` Avg EV Market Share: ${ctx.raw}%`
+        }
+      }},
+      scales:{
+        y:{ticks:{callback:v=>'$'+v},grid:{color:'#2d315044'}},
+        y1:{position:'right',ticks:{callback:v=>v+'%'},grid:{display:false}}
+      }
+    }});
+  }
+}
+
+/* ══════════════════════════════════ MANUFACTURERS ════════════════════════════ */
+function renderMfr(){
+  const yr=+(document.getElementById('mfr-year')?.value||2024);
+  const yd=MFR.filter(m=>m.y===yr);
+
+  // Market share donut
+  const mgrp={};
+  yd.forEach(m=>mgrp[m.m]=(mgrp[m.m]||0)+m.s);
+  const mLabels=Object.keys(mgrp).sort((a,b)=>mgrp[b]-mgrp[a]);
+  const mVals=mLabels.map(l=>mgrp[l]);
+  const total=mVals.reduce((a,b)=>a+b,0);
+  document.getElementById('leg-mfr').innerHTML=mLabels.map((l,i)=>`<span class="li"><span class="ld" style="background:${CC[i%10]}"></span>${l}</span>`).join('');
+  mk('ch-mfr-share','doughnut',mLabels,[{
+    data:mVals,backgroundColor:CC.slice(0,mLabels.length),borderWidth:0,hoverOffset:8
+  }],{cutout:'55%',plugins:{legend:{display:false},tooltip:{
+    backgroundColor:'rgba(26,29,39,.97)',borderColor:'#2d3150',borderWidth:1,
+    titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+    callbacks:{
+      title:ctx=>`${ctx[0].label} — ${yr}`,
+      label:ctx=>` Sales: ${fmt(ctx.raw)} units (${((ctx.raw/total)*100).toFixed(1)}% market share)`
+    }
+  }}});
+
+  // Bubble
+  if(charts['ch-mfr-bubble']) charts['ch-mfr-bubble'].destroy();
+  const el=document.getElementById('ch-mfr-bubble');
+  if(el){
+    charts['ch-mfr-bubble']=new Chart(el,{type:'bubble',data:{datasets:yd.map((m,i)=>({
+      label:`${m.m} ${m.mo}`,
+      data:[{x:m.pr,y:m.rng,r:Math.max(5,Math.sqrt(m.s/7000)*1.8)}],
+      backgroundColor:CC[i%10]+'bb'
+    }))},options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{
+        backgroundColor:'rgba(26,29,39,.97)',borderColor:'#2d3150',borderWidth:1,
+        titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+        callbacks:{
+          title:ctx=>ctx[0].dataset.label+' ('+yr+')',
+          label:ctx=>[` Price: $${ctx.raw.x.toLocaleString()}`,` Range: ${ctx.raw.y} km`,` Sales: ${fmt(yd[ctx.datasetIndex].s)} units`]
+        }
+      }},
+      scales:{
+        x:{title:{display:true,text:'Price (USD)',color:'#8892b0'},ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'K'},grid:{color:'#2d315044'}},
+        y:{title:{display:true,text:'Range (km)',color:'#8892b0'},ticks:{callback:v=>v+' km'},grid:{color:'#2d315044'},min:100}
+      },layout:{padding:20}
+    }});
+  }
+
+  // Origin
+  const ogrp={};
+  MFR.forEach(m=>ogrp[m.mc]=(ogrp[m.mc]||0)+m.s);
+  const oLabels=Object.keys(ogrp).sort((a,b)=>ogrp[b]-ogrp[a]);
+  mk('ch-mfr-origin','bar',oLabels,[{
+    label:'Total Sales',data:oLabels.map(l=>ogrp[l]),
+    backgroundColor:CC.slice(0,oLabels.length).map(c=>c+'bb'),borderRadius:4
+  }],{indexAxis:'y',
+    scales:{x:{ticks:{callback:v=>fmt(v)},grid:{color:'#2d315044'}}},
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:'rgba(26,29,39,.97)',borderColor:'#2d3150',borderWidth:1,
+      titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+      callbacks:{
+        title:ctx=>'Country of origin: '+ctx[0].label,
+        label:ctx=>` Total EV Sales (2021–2024): ${fmt(ctx.raw)} units`
+      }
+    }}
+  });
+
+  // Segment donut
+  const sgrp={};
+  yd.forEach(m=>sgrp[m.seg]=(sgrp[m.seg]||0)+m.s);
+  const sLabels=Object.keys(sgrp).sort((a,b)=>sgrp[b]-sgrp[a]);
+  const sTotal=Object.values(sgrp).reduce((a,b)=>a+b,0);
+  document.getElementById('leg-seg').innerHTML=sLabels.map((l,i)=>`<span class="li"><span class="ld" style="background:${CC[i%10]}"></span>${l}</span>`).join('');
+  mk('ch-mfr-segment','doughnut',sLabels,[{
+    data:sLabels.map(l=>sgrp[l]),backgroundColor:CC.slice(0,sLabels.length),borderWidth:0,hoverOffset:8
+  }],{cutout:'50%',plugins:{legend:{display:false},tooltip:{
+    backgroundColor:'rgba(26,29,39,.97)',borderColor:'#2d3150',borderWidth:1,
+    titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+    callbacks:{
+      title:ctx=>'Segment: '+ctx[0].label,
+      label:ctx=>` Sales: ${fmt(ctx.raw)} units (${((ctx.raw/sTotal)*100).toFixed(1)}% of tracked sales in ${yr})`
+    }
+  }}});
+
+  // Table
+  const tbody=document.getElementById('mfr-tbody');
+  if(tbody){
+    tbody.innerHTML=[...MFR].sort((a,b)=>b.s-a.s).map(m=>`
+      <tr><td>${m.y}</td><td>${m.m}</td><td>${m.mo}</td><td>${m.mc}</td><td><span class="badge bb">${m.seg}</span></td><td>${fmt(m.s)}</td><td>${m.rng}</td><td>$${m.pr.toLocaleString()}</td><td>${m.kwh}</td></tr>
+    `).join('');
+  }
+}
+
+/* ══════════════════════════════════ ENVIRONMENT ══════════════════════════════ */
+function renderEnv(){
+  const d=fd();
+  if(!d.length) return;
+  const years=getYears();
+  const countries=getCountries();
+
+  const annualCO2=years.map(y=>+d.filter(x=>x.y===y).reduce((a,b)=>a+b.co2,0).toFixed(3));
+  const totalCO2=annualCO2.reduce((a,b)=>a+b,0).toFixed(1);
+  const latestCO2=annualCO2[annualCO2.length-1]?.toFixed(2)||'—';
+
+  document.getElementById('kpi-env').innerHTML=`
+    <div class="kpi" style="--kc:#00d4aa"><div class="kpi-lbl">Total CO₂ Reduced</div><div class="kpi-val">${totalCO2}M t</div><div class="kpi-d up">↑ All filtered years</div></div>
+    <div class="kpi" style="--kc:#00d4aa"><div class="kpi-lbl">Latest Year CO₂</div><div class="kpi-val">${latestCO2}M t</div><div class="kpi-d up">↑ Annual record</div></div>
+    <div class="kpi" style="--kc:#4fc3f7"><div class="kpi-lbl">Countries</div><div class="kpi-val">${countries.length}</div><div class="kpi-d nt">Filtered markets</div></div>
+    <div class="kpi" style="--kc:#4fc3f7"><div class="kpi-lbl">CO₂ per EV (est)</div><div class="kpi-val">0.18 t</div><div class="kpi-d nt">Lifetime vs ICE</div></div>
+  `;
+
+  mk('ch-env-trend','bar',years,[{
+    label:'CO₂ Reduction (M tonnes)',data:annualCO2,
+    backgroundColor:'#00d4aa99',borderColor:'#00d4aa',borderWidth:1,borderRadius:5
+  }],{
+    scales:{y:{ticks:{callback:v=>v+'M t'},grid:{color:'#2d315044'}}},
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:'rgba(26,29,39,.97)',borderColor:'#00d4aa55',borderWidth:1,
+      titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+      callbacks:{
+        title:ctx=>'Year: '+ctx[0].label,
+        label:ctx=>` CO₂ Saved: ${ctx.raw}M metric tonnes (vs equivalent ICE fleet)`
+      }
+    }}
+  });
+
+  const countryCO2=countries.map(c=>({c,v:+d.filter(x=>x.c===c).reduce((a,b)=>a+b.co2,0).toFixed(2)})).sort((a,b)=>b.v-a.v);
+  mk('ch-env-country','bar',countryCO2.map(x=>x.c),[{
+    label:'CO₂ Reduced (M tonnes)',data:countryCO2.map(x=>x.v),
+    backgroundColor:CC.slice(0,countryCO2.length).map(c=>c+'bb'),borderRadius:4
+  }],{indexAxis:'y',
+    scales:{x:{ticks:{callback:v=>v+'M t'},grid:{color:'#2d315044'}}},
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:'rgba(26,29,39,.97)',borderColor:'#2d3150',borderWidth:1,
+      titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+      callbacks:{
+        title:ctx=>'Country: '+ctx[0].label,
+        label:ctx=>` Cumulative CO₂ Saved: ${ctx.raw}M metric tonnes across selected years`
+      }
+    }}
+  });
+
+  // Projection
+  let slope=0;
+  if(annualCO2.length>1){
+    const n=annualCO2.length;
+    const sumX=years.reduce((a,b)=>a+b,0);
+    const sumY=annualCO2.reduce((a,b)=>a+b,0);
+    const sumXY=years.reduce((a,y,i)=>a+y*annualCO2[i],0);
+    const sumX2=years.reduce((a,y)=>a+y*y,0);
+    slope=(n*sumXY-sumX*sumY)/(n*sumX2-sumX*sumX);
+  }
+  const intercept=annualCO2.reduce((a,b)=>a+b,0)/annualCO2.length - slope*(years.reduce((a,b)=>a+b,0)/years.length);
+  const projYears=[2025,2026,2027,2028,2029,2030];
+  const projVals=projYears.map(y=>+(slope*y+intercept).toFixed(2));
+  const lastActual=annualCO2[annualCO2.length-1];
+  const lastYear=years[years.length-1];
+  mk('ch-env-proj','line',[...years,...projYears],[
+    {label:'Historical',data:[...annualCO2,...new Array(6).fill(null)],borderColor:'#00d4aa',backgroundColor:'transparent',tension:.4,borderWidth:2.5,pointRadius:4,pointHoverRadius:8},
+    {label:'Projected',data:[...new Array(years.length-1).fill(null),lastActual,...projVals],borderColor:'rgba(0,212,170,.5)',backgroundColor:'rgba(0,212,170,.06)',tension:.4,borderDash:[6,4],fill:true,borderWidth:2,pointRadius:3,pointHoverRadius:7}
+  ],{
+    scales:{y:{ticks:{callback:v=>v?v+'M t':''},grid:{color:'#2d315044'}}},
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:'rgba(26,29,39,.97)',borderColor:'#00d4aa55',borderWidth:1,
+      titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+      callbacks:{
+        title:ctx=>'Year: '+ctx[0].label,
+        label:ctx=>ctx.datasetIndex===0?` Actual CO₂ Saved: ${ctx.raw}M metric tonnes`:` Projected CO₂ Saved: ${ctx.raw}M metric tonnes (linear trend)`
+      }
+    }}
+  });
+}
+
+/* ══════════════════════════════════ FORECAST ════════════════════════════════ */
+function renderForecast(){
+  const d=fd();
+  if(!d.length) return;
+  const years=getYears();
+
+  // Price trend
+  const priceByYear=years.map(y=>{const yd=d.filter(x=>x.y===y);return Math.round(yd.reduce((a,b)=>a+b.pr,0)/yd.length)});
+  mk('ch-fc-price','line',years,[
+    {label:'Avg EV Price',data:priceByYear,borderColor:'#ffa94d',backgroundColor:'rgba(255,169,77,.08)',tension:.4,fill:true,borderWidth:2.5,pointRadius:5,pointHoverRadius:9},
+    {label:'ICE Parity (~$30K)',data:years.map(()=>30000),borderColor:'#ff6b6b',backgroundColor:'transparent',borderDash:[6,3],borderWidth:1.5,pointRadius:0}
+  ],{
+    scales:{y:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'K'},grid:{color:'#2d315044'}}},
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:'rgba(26,29,39,.97)',borderColor:'#ffa94d55',borderWidth:1,
+      titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+      callbacks:{
+        title:ctx=>'Year: '+ctx[0].label,
+        label:ctx=>ctx.dataset.label==='Avg EV Price'?` Avg EV Price: $${ctx.raw.toLocaleString()}`:` ICE Parity Target: $30,000`
+      }
+    }}
+  });
+
+  // Share forecast
+  const shareByYear=years.map(y=>{const yd=d.filter(x=>x.y===y);return+(yd.reduce((a,b)=>a+b.p,0)/yd.length).toFixed(2)});
+  const fcYears=[2025,2026,2027,2028,2029,2030];
+  const n=shareByYear.length;
+  const mX=years.reduce((a,b)=>a+b,0)/n;
+  const mY=shareByYear.reduce((a,b)=>a+b,0)/n;
+  const sl=shareByYear.reduce((a,v,i)=>a+(years[i]-mX)*(v-mY),0)/shareByYear.reduce((a,v,i)=>a+(years[i]-mX)**2,0);
+  const ic=mY-sl*mX;
+  const fcVals=fcYears.map(y=>+(sl*y+ic).toFixed(2));
+  mk('ch-fc-share','line',[...years,...fcYears],[
+    {label:'Historical',data:[...shareByYear,...new Array(6).fill(null)],borderColor:'#6c63ff',backgroundColor:'transparent',tension:.4,borderWidth:2.5,pointRadius:5,pointHoverRadius:8},
+    {label:'Forecast',data:[...new Array(years.length-1).fill(null),shareByYear[shareByYear.length-1],...fcVals],borderColor:'rgba(108,99,255,.55)',backgroundColor:'rgba(108,99,255,.07)',tension:.4,borderDash:[6,4],fill:true,borderWidth:2,pointRadius:3,pointHoverRadius:7}
+  ],{
+    scales:{y:{ticks:{callback:v=>v+'%'},grid:{color:'#2d315044'}}},
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:'rgba(26,29,39,.97)',borderColor:'#6c63ff55',borderWidth:1,
+      titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+      callbacks:{
+        title:ctx=>'Year: '+ctx[0].label,
+        label:ctx=>ctx.datasetIndex===0?` Actual Avg EV Share: ${ctx.raw}%`:` Projected EV Share: ${ctx.raw}% (linear trend)`
+      }
+    }}
+  });
+
+  // Tech trend
+  const mfrYears=[2021,2022,2023,2024];
+  const avgRange=mfrYears.map(y=>{const m=MFR.filter(x=>x.y===y);return+(m.reduce((a,b)=>a+b.rng,0)/m.length).toFixed(0)});
+  const avgKwh=mfrYears.map(y=>{const m=MFR.filter(x=>x.y===y);return+(m.reduce((a,b)=>a+b.kwh,0)/m.length).toFixed(1)});
+  if(charts['ch-fc-tech']) charts['ch-fc-tech'].destroy();
+  const techEl=document.getElementById('ch-fc-tech');
+  if(techEl){
+    charts['ch-fc-tech']=new Chart(techEl,{type:'line',data:{labels:mfrYears,datasets:[
+      {label:'Avg Range (km)',data:avgRange,borderColor:'#00d4aa',backgroundColor:'transparent',tension:.3,borderWidth:2.5,pointRadius:5,pointHoverRadius:9,yAxisID:'y'},
+      {label:'Avg Battery (kWh)',data:avgKwh,borderColor:'#ffa94d',backgroundColor:'transparent',tension:.3,borderWidth:2.5,pointRadius:5,pointHoverRadius:9,yAxisID:'y1'}
+    ]},options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{
+        backgroundColor:'rgba(26,29,39,.97)',borderColor:'#2d3150',borderWidth:1,
+        titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+        mode:'index',intersect:false,
+        callbacks:{
+          title:ctx=>'Year: '+ctx[0].label,
+          label:ctx=>ctx.dataset.label==='Avg Range (km)'?` Fleet Avg Range: ${ctx.raw} km`:` Fleet Avg Battery: ${ctx.raw} kWh`
+        }
+      }},
+      scales:{
+        y:{ticks:{callback:v=>v+' km'},grid:{color:'#2d315044'}},
+        y1:{position:'right',ticks:{callback:v=>v+' kWh'},grid:{display:false}}
+      }
+    }});
+  }
+
+  // Scenario
+  const sc=['Norway','Netherlands','Sweden','Germany','UK','China','USA','Japan'];
+  const bull=[120,80,80,35,35,55,22,18];
+  const base=[100,70,72,28,28,45,18,14];
+  const bear=[85,60,65,20,20,32,12,9];
+  mk('ch-fc-scenario','bar',sc,[
+    {label:'Bull (optimistic)',data:bull,backgroundColor:'#00d4aa88',borderColor:'#00d4aa',borderWidth:1,borderRadius:3},
+    {label:'Base (current trend)',data:base,backgroundColor:'#6c63ff88',borderColor:'#6c63ff',borderWidth:1,borderRadius:3},
+    {label:'Bear (pessimistic)',data:bear,backgroundColor:'#ff6b6b88',borderColor:'#ff6b6b',borderWidth:1,borderRadius:3},
+  ],{
+    scales:{y:{ticks:{callback:v=>v+'%'},grid:{color:'#2d315044'}},x:{ticks:{font:{size:10}}}},
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:'rgba(26,29,39,.97)',borderColor:'#2d3150',borderWidth:1,
+      titleColor:'#e8eaf6',bodyColor:'#8892b0',padding:10,cornerRadius:8,
+      callbacks:{
+        title:ctx=>`${ctx[0].label} — 2030 EV Share Scenarios`,
+        label:ctx=>` ${ctx.dataset.label}: ${ctx.raw}% projected market share`
+      }
+    }}
+  });
+}
+
+/* ══════════════════════════════════ ROUTING ═════════════════════════════════ */
+function showTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('tab-'+id).classList.add('on');
+  btn.classList.add('on');
+  activeTab=id;
+  const map={overview:renderOverview,adoption:renderAdoption,infra:renderInfra,policy:renderPolicy,mfr:renderMfr,env:renderEnv,forecast:renderForecast};
+  if(map[id]) map[id]();
+}
+
+function renderAll(){
+  const map={overview:renderOverview,adoption:renderAdoption,infra:renderInfra,policy:renderPolicy,mfr:renderMfr,env:renderEnv,forecast:renderForecast};
+  if(map[activeTab]) map[activeTab]();
+}
+
+/* ── Boot ─────────────────────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded',()=>{renderOverview();});
+</script>
+</body>
+</html>
